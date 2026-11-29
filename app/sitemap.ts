@@ -13,6 +13,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/rescue",
     "/rescue/track",
     "/rescue/map",
+    "/lost-and-found",
+    "/foster",
     "/animals",
     "/adoption",
     "/cow-care",

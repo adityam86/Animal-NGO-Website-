@@ -328,6 +328,8 @@ export default function Footer() {
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem 1.25rem", fontSize: "0.8rem", color: "rgba(250, 247, 242, 0.72)" }}>
             <Link href="/drives" style={{ color: "inherit" }}>ABC &amp; ARV Drives</Link>
+            <Link href="/lost-and-found" style={{ color: "inherit" }}>Lost &amp; Found</Link>
+            <Link href="/foster" style={{ color: "inherit" }}>Foster Care</Link>
             <Link href="/gallery" style={{ color: "inherit" }}>Sanctuary Gallery</Link>
             <Link href="/rescue/map" style={{ color: "inherit" }}>Rescue Heatmap</Link>
             <Link href="/verify-receipt" style={{ color: "inherit" }}>Verify 80G Receipt</Link>

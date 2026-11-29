@@ -59,6 +59,8 @@ export async function POST(request: Request) {
         donorEmail: d.email,
         donorPan: d.pan || null,
         fundraiserId: validFundraiserId,
+        tributeTo: d.tributeTo || null,
+        tributeMessage: d.tributeMessage || null,
         paymentStatus: "Pending",
       },
       select: {

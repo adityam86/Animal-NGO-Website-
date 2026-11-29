@@ -22,12 +22,16 @@ import {
   HeartPulse,
   CalendarDays,
   Camera,
+  SearchCheck,
+  HomeIcon,
 } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/admin", icon: Home, label: "Dashboard", exact: true },
   { href: "/admin/rescues", icon: ShieldAlert, label: "Rescue Cases", badge: "Live" },
+  { href: "/admin/lost-found", icon: SearchCheck, label: "Lost & Found" },
   { href: "/admin/adoption", icon: ClipboardList, label: "Adoptions" },
+  { href: "/admin/foster", icon: HomeIcon, label: "Foster Care" },
   { href: "/admin/animals", icon: Heart, label: "Animals" },
   { href: "/admin/medical", icon: Stethoscope, label: "Medical Portal" },
   { href: "/admin/fundraisers", icon: HeartPulse, label: "Fundraisers" },

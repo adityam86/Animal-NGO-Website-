@@ -1,238 +1,156 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { shouldBypassImageOptimization } from "@/lib/image-url";
-import { MoveHorizontal } from "lucide-react";
 
-interface BeforeAfterSliderProps {
+type BeforeAfterSliderProps = {
   beforeImage: string;
   afterImage: string;
+  animalName?: string;
   beforeLabel?: string;
   afterLabel?: string;
-  beforeObjectPosition?: string;
-  afterObjectPosition?: string;
   aspectRatio?: string;
-  initialPosition?: number;
-  className?: string;
-  title?: string;
-}
+};
 
 export default function BeforeAfterSlider({
   beforeImage,
   afterImage,
-  beforeLabel = "Day 1 of Rescue",
-  afterLabel = "Recovered & Happy",
-  beforeObjectPosition = "center center",
-  afterObjectPosition = "center center",
-  aspectRatio = "16/10",
-  initialPosition = 50,
-  className,
-  title,
+  animalName = "Rescued animal",
+  beforeLabel = "Day-1 Intake",
+  afterLabel = "Recovered Today",
+  aspectRatio = "16 / 10",
 }: BeforeAfterSliderProps) {
-  const [sliderPosition, setSliderPosition] = useState(initialPosition);
-  const [isDragging, setIsDragging] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const handleMove = useCallback((clientX: number) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const percent = Math.max(0, Math.min(100, (x / rect.width) * 100));
-    setSliderPosition(percent);
-  }, []);
-
-  const handleTouchMove = useCallback((e: TouchEvent) => {
-    if (!isDragging) return;
-    handleMove(e.touches[0].clientX);
-  }, [isDragging, handleMove]);
-
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    if (!isDragging) return;
-    handleMove(e.clientX);
-  }, [isDragging, handleMove]);
-
-  const handleMouseUp = useCallback(() => {
-    setIsDragging(false);
-  }, []);
-
-  useEffect(() => {
-    if (isDragging) {
-      window.addEventListener("mousemove", handleMouseMove);
-      window.addEventListener("mouseup", handleMouseUp);
-      window.addEventListener("touchmove", handleTouchMove);
-      window.addEventListener("touchend", handleMouseUp);
-    }
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
-      window.removeEventListener("touchmove", handleTouchMove);
-      window.removeEventListener("touchend", handleMouseUp);
-    };
-  }, [isDragging, handleMouseMove, handleMouseUp, handleTouchMove]);
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "ArrowLeft") {
-      setSliderPosition((prev) => Math.max(0, prev - 5));
-    } else if (e.key === "ArrowRight") {
-      setSliderPosition((prev) => Math.min(100, prev + 5));
-    }
-  };
+  const [percent, setPercent] = useState(50);
 
   return (
-    <div className={className} style={{ width: "100%" }}>
-      {title && (
-        <div style={{ marginBottom: "0.75rem" }}>
-          <h3 style={{ fontSize: "1.1rem", margin: 0, color: "var(--stone-800)", fontFamily: "var(--font-fraunces), Georgia, serif" }}>{title}</h3>
-        </div>
-      )}
-
+    <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
       <div
-        ref={containerRef}
-        role="slider"
-        aria-valuenow={Math.round(sliderPosition)}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label="Before and after rescue comparison slider"
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
-        onMouseDown={(e) => {
-          setIsDragging(true);
-          handleMove(e.clientX);
-        }}
-        onTouchStart={(e) => {
-          setIsDragging(true);
-          handleMove(e.touches[0].clientX);
-        }}
         style={{
           position: "relative",
           width: "100%",
           aspectRatio,
+          borderRadius: "var(--radius-xl)",
           overflow: "hidden",
-          borderRadius: "var(--radius-md)",
-          boxShadow: "0 10px 28px rgba(16, 26, 20, 0.14)",
-          cursor: isDragging ? "grabbing" : "ew-resize",
+          border: "1.5px solid var(--cream-200)",
+          boxShadow: "var(--shadow-md)",
+          background: "#0E1C16",
           userSelect: "none",
-          touchAction: "none",
-          border: "1px solid var(--cream-300)",
         }}
       >
-        {/* AFTER image (Background base) */}
-        <div style={{ position: "absolute", inset: 0 }}>
-          <Image
-            src={afterImage}
-            alt={afterLabel}
-            fill
-            unoptimized={shouldBypassImageOptimization(afterImage)}
-            style={{ objectFit: "cover", objectPosition: afterObjectPosition }}
-            sizes="(max-width: 768px) 100vw, 800px"
-          />
-        </div>
+        {/* After / Recovery Layer (full right-to-left base) */}
+        <Image
+          src={afterImage}
+          alt={`${animalName} after medical recovery`}
+          fill
+          unoptimized={shouldBypassImageOptimization(afterImage)}
+          style={{ objectFit: "cover" }}
+          sizes="(max-width: 768px) 100vw, 760px"
+        />
 
-        {/* BEFORE image (Clipped overlay) */}
+        {/* Before / Day-1 Layer clipped to slider width */}
         <div
           style={{
             position: "absolute",
             inset: 0,
-            clipPath: `inset(0 ${100 - sliderPosition}% 0 0)`,
+            clipPath: `inset(0 ${100 - percent}% 0 0)`,
           }}
         >
           <Image
             src={beforeImage}
-            alt={beforeLabel}
+            alt={`${animalName} on Day-1 rescue intake`}
             fill
             unoptimized={shouldBypassImageOptimization(beforeImage)}
-            style={{ objectFit: "cover", objectPosition: beforeObjectPosition }}
-            sizes="(max-width: 768px) 100vw, 800px"
+            style={{ objectFit: "cover" }}
+            sizes="(max-width: 768px) 100vw, 760px"
           />
         </div>
 
-        {/* Divider vertical bar */}
+        {/* Vertical divider handle */}
         <div
+          aria-hidden="true"
           style={{
             position: "absolute",
             top: 0,
             bottom: 0,
-            left: `${sliderPosition}%`,
-            width: "2px",
-            backgroundColor: "rgba(255, 255, 255, 0.92)",
-            boxShadow: "0 0 10px rgba(0,0,0,0.45)",
-            zIndex: 10,
+            left: `${percent}%`,
+            width: 3,
+            background: "#FFFFFF",
             transform: "translateX(-50%)",
+            boxShadow: "0 0 12px rgba(0,0,0,0.45)",
+            pointerEvents: "none",
           }}
         >
-          {/* Grab Handle */}
           <div
             style={{
               position: "absolute",
               top: "50%",
               left: "50%",
               transform: "translate(-50%, -50%)",
-              width: "40px",
-              height: "40px",
+              width: 38,
+              height: 38,
               borderRadius: "50%",
-              backgroundColor: "#FAF8F5",
-              color: "#1B241E",
+              background: "#183627",
+              border: "2.5px solid #FFFFFF",
+              color: "#FFFFFF",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              boxShadow: "0 4px 14px rgba(0,0,0,0.32)",
-              border: "2px solid var(--saffron-500)",
-              transition: isDragging ? "transform 0.1s" : "transform 0.2s ease",
+              fontSize: "0.78rem",
+              fontWeight: 800,
+              boxShadow: "0 4px 14px rgba(0,0,0,0.35)",
             }}
           >
-            <MoveHorizontal size={18} style={{ color: "var(--saffron-600)" }} />
+            ⇄
           </div>
         </div>
 
-        {/* BEFORE Label */}
-        <div
+        {/* Corner labels */}
+        <span
           style={{
             position: "absolute",
-            bottom: "0.9rem",
-            left: "0.9rem",
-            padding: "0.3rem 0.7rem",
-            background: "rgba(16, 26, 20, 0.84)",
-            color: "#FAF8F5",
-            borderRadius: "3px",
-            fontSize: "0.7rem",
+            top: 12,
+            left: 12,
+            background: "rgba(184, 50, 50, 0.9)",
+            color: "white",
+            fontSize: "0.72rem",
             fontWeight: 700,
-            letterSpacing: "0.08em",
+            padding: "0.25rem 0.65rem",
+            borderRadius: "var(--radius-full)",
             textTransform: "uppercase",
-            pointerEvents: "none",
-            zIndex: 5,
-            border: "1px solid rgba(255, 255, 255, 0.16)",
+            letterSpacing: "0.05em",
           }}
         >
           {beforeLabel}
-        </div>
-
-        {/* AFTER Label */}
-        <div
+        </span>
+        <span
           style={{
             position: "absolute",
-            bottom: "0.9rem",
-            right: "0.9rem",
-            padding: "0.3rem 0.7rem",
-            background: "rgba(29, 76, 54, 0.9)",
-            color: "#FAF8F5",
-            borderRadius: "3px",
-            fontSize: "0.7rem",
+            top: 12,
+            right: 12,
+            background: "rgba(24, 54, 39, 0.92)",
+            color: "white",
+            fontSize: "0.72rem",
             fontWeight: 700,
-            letterSpacing: "0.08em",
+            padding: "0.25rem 0.65rem",
+            borderRadius: "var(--radius-full)",
             textTransform: "uppercase",
-            pointerEvents: "none",
-            zIndex: 5,
-            border: "1px solid rgba(255, 255, 255, 0.16)",
+            letterSpacing: "0.05em",
           }}
         >
           {afterLabel}
-        </div>
+        </span>
       </div>
 
-      <div style={{ textAlign: "center", marginTop: "0.6rem", fontSize: "0.76rem", color: "var(--stone-400)" }}>
-        Drag slider or use arrow keys to compare rescue intake and recovery
-      </div>
+      <input
+        type="range"
+        min={5}
+        max={95}
+        value={percent}
+        onChange={(e) => setPercent(Number(e.target.value))}
+        aria-label={`Slide to compare ${animalName} Day-1 rescue and recovery photos`}
+        style={{ width: "100%", accentColor: "var(--green-700)", cursor: "ew-resize" }}
+      />
     </div>
   );
 }

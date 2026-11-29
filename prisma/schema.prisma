@@ -153,8 +153,10 @@ model Story {
   animalType String
   date       DateTime
   readTime   String
-  coverImage String
-  outcome    String
+  coverImage  String
+  beforeImage String?
+  afterImage  String?
+  outcome     String
   excerpt    String
   phases     StoryPhase[]
   createdAt  DateTime     @default(now())
@@ -228,6 +230,8 @@ model Donation {
   razorpayPaymentId String?   @unique
   verifiedAt        DateTime?
   failureReason     String?
+  tributeTo         String?
+  tributeMessage    String?
   fundraiserId      String?
   fundraiser        MedicalFundraiser? @relation(fields: [fundraiserId], references: [id], onDelete: SetNull)
   createdAt         DateTime           @default(now())
@@ -381,4 +385,43 @@ model GalleryPhoto {
 
   @@index([category])
   @@index([capturedDate])
+}
+
+model LostFoundReport {
+  id           String   @id @default(cuid())
+  reportType   String   // Lost, Found
+  petName      String?
+  species      String
+  breedColor   String
+  landmark     String
+  description  String
+  photoUrl     String?
+  contactName  String
+  contactPhone String
+  status       String   @default("Pending") // Pending, Active, Reunited, Archived
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status])
+  @@index([reportType])
+  @@index([createdAt])
+}
+
+model FosterApplication {
+  id               String   @id @default(cuid())
+  name             String
+  phone            String
+  email            String
+  cityArea         String
+  housingType      String
+  hasExistingPets  Boolean  @default(false)
+  preferredSpecies String
+  maxDurationDays  Int      @default(14)
+  experience       String?
+  status           String   @default("Pending") // Pending, Verified, Active Foster, Inactive
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
 }

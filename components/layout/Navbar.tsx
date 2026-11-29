@@ -38,6 +38,8 @@ export default function Navbar() {
     ...NAV_LINKS,
     { label: "Gallery", href: "/gallery" },
     { label: "ABC & ARV Drives", href: "/drives" },
+    { label: "Lost & Found Pets", href: "/lost-and-found" },
+    { label: "Emergency Foster", href: "/foster" },
     { label: "Rescue Heatmap", href: "/rescue/map" },
     { label: "Verify 80G Receipt", href: "/verify-receipt" },
     ...FOOTER_QUICK_LINKS,

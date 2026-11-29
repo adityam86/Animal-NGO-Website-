@@ -316,11 +316,15 @@ export async function createStory(formData: FormData) {
   const excerpt = sanitizePlainText(formData.get("excerpt"), 1500);
   const readTime = sanitizePlainText(formData.get("readTime") || "3 min read", 40);
   const rawCover = String(formData.get("coverImage") || "").trim();
+  const rawBefore = String(formData.get("beforeImage") || "").trim();
+  const rawAfter = String(formData.get("afterImage") || "").trim();
   const { isSafeImageUrl } = await import("@/lib/image-url");
   const coverImage =
     rawCover && isSafeImageUrl(rawCover)
       ? rawCover
       : "/images/rescue_story_banner.jpg";
+  const beforeImage = rawBefore && isSafeImageUrl(rawBefore) ? rawBefore : null;
+  const afterImage = rawAfter && isSafeImageUrl(rawAfter) ? rawAfter : null;
 
   if (!title || !animal || !excerpt) {
     throw new Error("Missing required story fields");
@@ -359,6 +363,8 @@ export async function createStory(formData: FormData) {
       date: new Date(),
       readTime,
       coverImage,
+      beforeImage,
+      afterImage,
       outcome,
       excerpt,
       phases: {

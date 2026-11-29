@@ -19,6 +19,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import FadeIn from "@/components/motion/FadeIn";
+import DirectBankUpiCard from "@/components/shared/DirectBankUpiCard";
 import {
   DONATION_AMOUNTS,
   DONATION_IMPACT_MAP,
@@ -90,6 +91,9 @@ function DonatePageContent() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [pan, setPan] = useState("");
+  const [showTribute, setShowTribute] = useState(false);
+  const [tributeTo, setTributeTo] = useState("");
+  const [tributeMessage, setTributeMessage] = useState("");
   const [selectedFundraiserId, setSelectedFundraiserId] = useState<string | null>(null);
   const [liveFundraisers, setLiveFundraisers] = useState<
     Array<{
@@ -128,6 +132,8 @@ function DonatePageContent() {
     amount: number;
     purpose: string;
     frequency: string;
+    tributeTo?: string;
+    tributeMessage?: string;
   } | null>(null);
   const [serverReceiptAmount, setServerReceiptAmount] = useState<number | null>(null);
 
@@ -184,6 +190,8 @@ function DonatePageContent() {
           email: email.trim(),
           pan: pan.trim().toUpperCase(),
           fundraiserId: selectedFundraiserId,
+          tributeTo: showTribute ? tributeTo.trim() : "",
+          tributeMessage: showTribute ? tributeMessage.trim() : "",
         }),
       });
       const donData = await donRes.json();
@@ -231,6 +239,8 @@ function DonatePageContent() {
           amount: authoritativeAmount ?? finalAmount,
           purpose,
           frequency,
+          tributeTo: showTribute ? tributeTo.trim() : undefined,
+          tributeMessage: showTribute ? tributeMessage.trim() : undefined,
         });
       };
 
@@ -430,6 +440,31 @@ function DonatePageContent() {
                       <div><strong>Payment Ref:</strong> {receipt.paymentId}</div>
                       <div><strong>80G URN:</strong> {AYUDAR_LEGAL.urn80G} ({AYUDAR_LEGAL.urn80GDate})</div>
                     </div>
+
+                    {receipt.tributeTo && (
+                      <div
+                        style={{
+                          background: "#FAF5EC",
+                          border: "1.5px solid #D96B52",
+                          borderRadius: "var(--radius-md)",
+                          padding: "1rem 1.15rem",
+                          marginBottom: "1.25rem",
+                          textAlign: "center",
+                        }}
+                      >
+                        <div style={{ fontSize: "0.7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--terracotta-hover)", marginBottom: "0.25rem" }}>
+                          Honor &amp; Tribute Dedication Card
+                        </div>
+                        <div style={{ fontFamily: "var(--font-display)", fontSize: "1.12rem", fontWeight: 700, color: "var(--stone-900)" }}>
+                          Dedicated to {receipt.tributeTo}
+                        </div>
+                        {receipt.tributeMessage && (
+                          <p style={{ fontSize: "0.84rem", color: "var(--stone-700)", fontStyle: "italic", margin: "0.35rem 0 0" }}>
+                            &ldquo;{receipt.tributeMessage}&rdquo;
+                          </p>
+                        )}
+                      </div>
+                    )}
 
                     {/* Celebratory Shareable Social Impact Card */}
                     <div
@@ -648,6 +683,39 @@ function DonatePageContent() {
                       </div>
                     </div>
 
+                    {/* Optional In-Memory / Tribute Gift Toggle */}
+                    <div style={{ background: "var(--cream-50)", border: "1px solid var(--cream-200)", borderRadius: "var(--radius-md)", padding: "0.75rem 0.9rem" }}>
+                      <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.84rem", fontWeight: 600, color: "var(--stone-700)", cursor: "pointer" }}>
+                        <input
+                          type="checkbox"
+                          checked={showTribute}
+                          onChange={(e) => setShowTribute(e.target.checked)}
+                          style={{ width: 16, height: 16 }}
+                        />
+                        Dedicate in memory or honor of a beloved pet or person
+                      </label>
+                      {showTribute && (
+                        <div style={{ display: "grid", gap: "0.65rem", marginTop: "0.75rem" }}>
+                          <input
+                            type="text"
+                            className="form-input"
+                            placeholder="In memory / honor of (Name)"
+                            maxLength={100}
+                            value={tributeTo}
+                            onChange={(e) => setTributeTo(e.target.value)}
+                          />
+                          <input
+                            type="text"
+                            className="form-input"
+                            placeholder="Short dedication note (optional)"
+                            maxLength={240}
+                            value={tributeMessage}
+                            onChange={(e) => setTributeMessage(e.target.value)}
+                          />
+                        </div>
+                      )}
+                    </div>
+
                     {errorMsg && (
                       <div role="alert" style={{ padding: "0.8rem", borderRadius: "var(--radius-md)", background: "#FDF0F0", color: "#A62828", fontSize: "0.86rem", fontWeight: 600 }}>
                         {errorMsg}
@@ -791,6 +859,12 @@ function DonatePageContent() {
       </section>
 
       {/* Sponsor a Permanent Resident Banner */}
+      <section className="section-sm" style={{ background: "var(--cream-100)" }}>
+        <div className="container">
+          <DirectBankUpiCard />
+        </div>
+      </section>
+
       <section className="section-sm" style={{ background: "var(--green-50)", borderBlock: "1px solid var(--green-100)" }}>
         <div className="container" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1.5rem" }}>
           <div style={{ maxWidth: 620 }}>

@@ -221,3 +221,63 @@ export async function deleteGalleryPhotoAction(id: string) {
   revalidatePath("/gallery");
   revalidatePath("/admin/gallery");
 }
+
+export async function updateLostFoundStatusAction(id: string, status: string) {
+  const session = await requireAdminSession(["SUPER_ADMIN", "ADMIN", "COORDINATOR"]);
+  if (!["Pending", "Active", "Reunited", "Archived"].includes(status)) {
+    throw new Error("Invalid Lost & Found status");
+  }
+  await prisma.lostFoundReport.update({
+    where: { id },
+    data: { status },
+  });
+  await recordAuditLog({
+    userId: session.userId,
+    action: "UPDATE_LOST_FOUND_STATUS",
+    resource: `LostFoundReport:${id}`,
+    details: `status=${status}`,
+  });
+  revalidatePath("/lost-and-found");
+  revalidatePath("/admin/lost-found");
+}
+
+export async function deleteLostFoundAction(id: string) {
+  const session = await requireAdminSession(["SUPER_ADMIN", "ADMIN"]);
+  await prisma.lostFoundReport.delete({ where: { id } });
+  await recordAuditLog({
+    userId: session.userId,
+    action: "DELETE_LOST_FOUND",
+    resource: `LostFoundReport:${id}`,
+  });
+  revalidatePath("/lost-and-found");
+  revalidatePath("/admin/lost-found");
+}
+
+export async function updateFosterStatusAction(id: string, status: string) {
+  const session = await requireAdminSession(["SUPER_ADMIN", "ADMIN", "COORDINATOR"]);
+  if (!["Pending", "Verified", "Active Foster", "Inactive"].includes(status)) {
+    throw new Error("Invalid Foster status");
+  }
+  await prisma.fosterApplication.update({
+    where: { id },
+    data: { status },
+  });
+  await recordAuditLog({
+    userId: session.userId,
+    action: "UPDATE_FOSTER_STATUS",
+    resource: `FosterApplication:${id}`,
+    details: `status=${status}`,
+  });
+  revalidatePath("/admin/foster");
+}
+
+export async function deleteFosterAction(id: string) {
+  const session = await requireAdminSession(["SUPER_ADMIN", "ADMIN"]);
+  await prisma.fosterApplication.delete({ where: { id } });
+  await recordAuditLog({
+    userId: session.userId,
+    action: "DELETE_FOSTER",
+    resource: `FosterApplication:${id}`,
+  });
+  revalidatePath("/admin/foster");
+}

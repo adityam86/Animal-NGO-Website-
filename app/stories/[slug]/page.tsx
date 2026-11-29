@@ -7,6 +7,7 @@ import prisma from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import FadeIn from "@/components/motion/FadeIn";
 import HoverCard from "@/components/motion/HoverCard";
+import BeforeAfterSlider from "@/components/shared/BeforeAfterSlider";
 
 export const dynamic = "force-dynamic";
 
@@ -115,14 +116,19 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
               </p>
             </div>
 
-            <div style={{ padding: "1.25rem 1.5rem", background: "var(--cream-50)", border: "1px solid var(--cream-200)", borderRadius: "var(--radius-md)" }}>
-              <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--stone-600)", lineHeight: 1.65 }}>
-                Recovery timeline photographs below reflect verified sanctuary care for {story.animal}.{" "}
-                <span style={{ color: "var(--stone-500)" }}>
-                  [Admin Placeholder: Upload verified Day-1 rescue intake image to enable side-by-side comparison.]
-                </span>
-              </p>
-            </div>
+            {story.beforeImage ? (
+              <BeforeAfterSlider
+                beforeImage={story.beforeImage}
+                afterImage={story.afterImage || story.coverImage}
+                animalName={story.animal}
+              />
+            ) : (
+              <div style={{ padding: "1.25rem 1.5rem", background: "var(--cream-50)", border: "1px solid var(--cream-200)", borderRadius: "var(--radius-md)" }}>
+                <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--stone-600)", lineHeight: 1.65 }}>
+                  Recovery timeline phases below document verified shelter treatment and stabilization for {story.animal}. Side-by-side intake comparisons appear here automatically once Day-1 rescue photographs are attached by veterinary staff.
+                </p>
+              </div>
+            )}
           </FadeIn>
         </div>
       </section>

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { CheckCircle, Calendar, Users, Building2, HeartHandshake, Sparkles } from "lucide-react";
+import { CheckCircle, Calendar, Users, Building2, HeartHandshake, Sparkles, QrCode, Home } from "lucide-react";
 import FadeIn from "@/components/motion/FadeIn";
 import { AYUDAR_LEGAL } from "@/lib/data";
 
@@ -42,29 +42,15 @@ const ROLES_DETAIL = [
   },
 ];
 
-const UPCOMING_DRIVES = [
-  {
-    id: "drv-arv",
-    title: "Anti-Rabies Vaccination (ARV) Community Drive",
-    when: "Every 1st & 3rd Sunday • 7:00 AM – 11:00 AM",
-    where: "Raniganj Station & Searsole Sectors",
-    needed: "6 volunteers for handling, crowd coordination & marking",
-  },
-  {
-    id: "drv-abc",
-    title: "Humane ABC Sterilization Catch & Post-Op Check",
-    when: "Wednesdays & Saturdays • Morning Dispatch",
-    where: "Asansol & Durgapur Feeder Zones",
-    needed: "4 locality feeder coordinators",
-  },
-  {
-    id: "drv-sunday",
-    title: "Weekend Shelter Care & Puppy Socialization Day",
-    when: "Every Sunday • 4:00 PM – 6:30 PM",
-    where: "Ayudar Main Sanctuary, Raniganj",
-    needed: "Open to students, families & college groups",
-  },
-];
+type LiveDriveItem = {
+  id: string;
+  title: string;
+  driveType: string;
+  areaWard: string;
+  date: string;
+  timeSlot: string;
+  coordinator: string;
+};
 
 const FEEDER_TIPS = [
   "Always place ceramic or cement water bowls in shaded corners away from moving traffic.",
@@ -96,6 +82,17 @@ export default function VolunteerPage() {
   const [selectedRoles, setSelectedRoles] = useState<string[]>(["Shelter Care"]);
   const [selectedAvail, setSelectedAvail] = useState<string[]>(["Weekends"]);
   const [rsvpedDrives, setRsvpedDrives] = useState<string[]>([]);
+  const [liveDrives, setLiveDrives] = useState<LiveDriveItem[]>([]);
+  const [lookupVolId, setLookupVolId] = useState("");
+
+  useEffect(() => {
+    fetch("/api/drives")
+      .then((r) => (r.ok ? r.json() : { drives: [] }))
+      .then((d: { drives?: LiveDriveItem[] }) => {
+        if (Array.isArray(d.drives)) setLiveDrives(d.drives);
+      })
+      .catch(() => {});
+  }, []);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -251,50 +248,76 @@ export default function VolunteerPage() {
       {/* Upcoming Vaccination & Sterilization Drives */}
       <section className="section-sm" style={{ background: "var(--green-50)", borderBlock: "1px solid var(--green-100)" }}>
         <div className="container">
-          <div style={{ marginBottom: "1.75rem" }}>
-            <div className="section-tag">Field Outreach</div>
-            <h2 style={{ marginBottom: "0.35rem" }}>Upcoming Drives &amp; Community Events</h2>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "1rem", marginBottom: "1.75rem" }}>
+            <div>
+              <div className="section-tag">Field Outreach</div>
+              <h2 style={{ marginBottom: "0.35rem" }}>Upcoming Drives &amp; Foster Relief</h2>
+            </div>
+            <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
+              <Link href="/drives" className="btn btn-outline btn-sm">
+                Full Drive Calendar →
+              </Link>
+              <Link href="/foster" className="btn btn-terracotta btn-sm" style={{ gap: "0.35rem" }}>
+                <Home size={14} /> Short-Term Foster Network
+              </Link>
+            </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: "1.25rem" }}>
-            {UPCOMING_DRIVES.map((drv) => {
-              const rsvped = rsvpedDrives.includes(drv.id);
-              return (
-                <div
-                  key={drv.id}
-                  style={{
-                    background: "var(--color-surface)",
-                    borderRadius: "var(--radius-lg)",
-                    padding: "1.4rem",
-                    border: "1px solid var(--green-200)",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "0.55rem",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.78rem", fontWeight: 700, color: "var(--green-700)" }}>
-                    <Calendar size={14} /> {drv.when}
-                  </div>
-                  <h3 style={{ fontSize: "1.08rem", margin: 0 }}>{drv.title}</h3>
-                  <div style={{ fontSize: "0.84rem", color: "var(--stone-600)" }}>
-                    <strong>Location:</strong> {drv.where}
-                  </div>
-                  <div style={{ fontSize: "0.8rem", color: "var(--stone-500)", flex: 1 }}>
-                    <Users size={13} style={{ display: "inline", marginRight: 4 }} />
-                    {drv.needed}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleRsvp(drv.id, drv.title)}
-                    className={rsvped ? "btn btn-primary btn-sm" : "btn btn-terracotta btn-sm"}
-                    style={{ marginTop: "0.5rem", justifyContent: "center" }}
-                  >
-                    {rsvped ? "✓ Added to Form Below" : "RSVP for This Drive"}
-                  </button>
+          {liveDrives.length === 0 ? (
+            <div className="card" style={{ padding: "1.5rem", background: "var(--color-surface)", border: "1px dashed var(--green-200)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
+              <div>
+                <div style={{ fontWeight: 700, fontSize: "1rem", color: "var(--stone-800)", marginBottom: "0.25rem" }}>
+                  Field camps are scheduled dynamically with local feeders &amp; RWAs
                 </div>
-              );
-            })}
-          </div>
+                <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--stone-600)" }}>
+                  View upcoming wards or propose a vaccination / ABC sterilization camp in your neighbourhood.
+                </p>
+              </div>
+              <Link href="/drives" className="btn btn-primary btn-sm">
+                Open Drives &amp; Ward Request →
+              </Link>
+            </div>
+          ) : (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: "1.25rem" }}>
+              {liveDrives.slice(0, 6).map((drv) => {
+                const rsvped = rsvpedDrives.includes(drv.id);
+                return (
+                  <div
+                    key={drv.id}
+                    style={{
+                      background: "var(--color-surface)",
+                      borderRadius: "var(--radius-lg)",
+                      padding: "1.4rem",
+                      border: "1px solid var(--green-200)",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "0.55rem",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.78rem", fontWeight: 700, color: "var(--green-700)" }}>
+                      <Calendar size={14} /> {new Date(drv.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })} · {drv.timeSlot}
+                    </div>
+                    <h3 style={{ fontSize: "1.08rem", margin: 0 }}>{drv.title}</h3>
+                    <div style={{ fontSize: "0.84rem", color: "var(--stone-600)" }}>
+                      <strong>Area:</strong> {drv.areaWard} ({drv.driveType})
+                    </div>
+                    <div style={{ fontSize: "0.8rem", color: "var(--stone-500)", flex: 1 }}>
+                      <Users size={13} style={{ display: "inline", marginRight: 4 }} />
+                      Coordinator: {drv.coordinator}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRsvp(drv.id, drv.title)}
+                      className={rsvped ? "btn btn-primary btn-sm" : "btn btn-terracotta btn-sm"}
+                      style={{ marginTop: "0.5rem", justifyContent: "center" }}
+                    >
+                      {rsvped ? "✓ Added to Form Below" : "RSVP for This Drive"}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
@@ -347,11 +370,33 @@ export default function VolunteerPage() {
                 <Sparkles size={16} /> Community Feeder Corner
               </div>
               <h3 style={{ fontSize: "1.4rem", marginBottom: "0.85rem" }}>Responsible Street Feeding Tips</h3>
-              <ul style={{ margin: 0, paddingLeft: "1.2rem", display: "flex", flexDirection: "column", gap: "0.65rem", fontSize: "0.9rem", color: "var(--stone-700)", lineHeight: 1.6 }}>
+              <ul style={{ margin: "0 0 1.15rem", paddingLeft: "1.2rem", display: "flex", flexDirection: "column", gap: "0.65rem", fontSize: "0.9rem", color: "var(--stone-700)", lineHeight: 1.6 }}>
                 {FEEDER_TIPS.map((tip) => (
                   <li key={tip}>{tip}</li>
                 ))}
               </ul>
+              <div style={{ background: "var(--green-50)", border: "1px solid var(--green-200)", borderRadius: "var(--radius-md)", padding: "0.85rem 1rem" }}>
+                <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--green-800)", display: "flex", alignItems: "center", gap: "0.35rem", marginBottom: "0.45rem" }}>
+                  <QrCode size={14} /> Approved Feeder / Volunteer ID Badge Verification
+                </div>
+                <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                  <input
+                    type="text"
+                    className="form-input"
+                    value={lookupVolId}
+                    onChange={(e) => setLookupVolId(e.target.value)}
+                    placeholder="Enter approved Volunteer ID..."
+                    style={{ flex: 1, minWidth: 160, height: 36 }}
+                  />
+                  {lookupVolId.trim() ? (
+                    <Link href={`/volunteer/id/${encodeURIComponent(lookupVolId.trim())}`} className="btn btn-primary btn-sm">
+                      Open ID Card →
+                    </Link>
+                  ) : (
+                    <span className="btn btn-outline btn-sm" style={{ opacity: 0.65 }}>Open ID Card →</span>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -43,6 +43,12 @@ export default function AIChatbot() {
     }
   }, [messages, isOpen, loading]);
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("ayudar:chat-open", { detail: isOpen }));
+    }
+  }, [isOpen]);
+
   const sendMessage = async (textToSend: string) => {
     if (!textToSend.trim() || loading) return;
 

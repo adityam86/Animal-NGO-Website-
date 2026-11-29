@@ -14,6 +14,12 @@ const {
   mockAdoptionFindMany,
   mockContactCreate,
   mockFundraiserFindMany,
+  mockLostFoundFindMany,
+  mockLostFoundCreate,
+  mockLostFoundCount,
+  mockFosterCreate,
+  mockFosterCount,
+  mockVaccinationFindMany,
 } = vi.hoisted(() => ({
   mockCookieGet: vi.fn(),
   mockSessionFindUnique: vi.fn(),
@@ -28,6 +34,12 @@ const {
   mockAdoptionFindMany: vi.fn(),
   mockContactCreate: vi.fn(),
   mockFundraiserFindMany: vi.fn(),
+  mockLostFoundFindMany: vi.fn(),
+  mockLostFoundCreate: vi.fn(),
+  mockLostFoundCount: vi.fn(),
+  mockFosterCreate: vi.fn(),
+  mockFosterCount: vi.fn(),
+  mockVaccinationFindMany: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
@@ -56,6 +68,18 @@ vi.mock("@/lib/prisma", () => {
     adoptionApplication: { findMany: mockAdoptionFindMany },
     contactInquiry: { create: mockContactCreate },
     medicalFundraiser: { findMany: mockFundraiserFindMany },
+    lostFoundReport: {
+      findMany: mockLostFoundFindMany,
+      create: mockLostFoundCreate,
+      count: mockLostFoundCount,
+    },
+    fosterApplication: {
+      create: mockFosterCreate,
+      count: mockFosterCount,
+    },
+    vaccination: {
+      findMany: mockVaccinationFindMany,
+    },
   };
   return { default: client, prisma: client };
 });
@@ -72,6 +96,9 @@ import { GET as rescueAudioFetchGet } from "@/app/api/admin/rescues/photo/[filen
 import { POST as rescueAudioPost } from "@/app/api/rescue/audio/route";
 import { GET as receiptVerifyGet } from "@/app/api/receipts/verify/route";
 import { POST as driveRequestPost } from "@/app/api/drives/request/route";
+import { GET as lostFoundGet, POST as lostFoundPost } from "@/app/api/lost-found/route";
+import { POST as fosterPost } from "@/app/api/foster/route";
+import { GET as cronDigestGet } from "@/app/api/cron/daily-digest/route";
 import { POST as uploadPost } from "@/app/api/upload/route";
 import { POST as rescueUploadPost } from "@/app/api/rescue/upload/route";
 import { POST as contactPost } from "@/app/api/contact/route";
@@ -518,5 +545,93 @@ describe("Data Privacy, CSV Security, Uploads & Public Endpoints", () => {
       })
     );
     expect(driveRes.status).toBe(201);
+
+    // 6. Lost & Found public GET strips contactPhone; POST saves Pending moderation status
+    mockLostFoundFindMany.mockResolvedValue([
+      {
+        id: "lf_1",
+        reportType: "Lost",
+        petName: "Bruno Jr",
+        species: "Dog",
+        breedColor: "Brown with red collar",
+        landmark: "Kumarpur Crossing",
+        description: "Shy young pup last seen near tea stall.",
+        photoUrl: null,
+        contactName: "Ankit",
+        status: "Active",
+        createdAt: new Date("2026-06-10T10:00:00Z"),
+      },
+    ]);
+    const lfGetRes = await lostFoundGet();
+    expect(lfGetRes.status).toBe(200);
+    const lfGetJson = await lfGetRes.json();
+    expect(lfGetJson.reports[0].contactPhone).toBeUndefined();
+    const lfSelectArg = mockLostFoundFindMany.mock.calls[0]?.[0]?.select;
+    expect(lfSelectArg?.contactPhone).toBeUndefined();
+
+    mockLostFoundCreate.mockResolvedValue({ id: "lf_new", reportType: "Lost", status: "Pending" });
+    const lfPostRes = await lostFoundPost(
+      new Request("http://localhost:3000/api/lost-found", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reportType: "Lost",
+          petName: "Milo",
+          species: "Dog",
+          breedColor: "Golden Indian Pariah",
+          landmark: "Burnpur Road",
+          description: "Lost near Burnpur market with blue reflective collar.",
+          contactName: "Suman Roy",
+          contactPhone: "+919876543210",
+        }),
+      })
+    );
+    expect(lfPostRes.status).toBe(201);
+    expect((await lfPostRes.json()).status).toBe("Pending");
+
+    // 7. Foster application validates & saves cleanly
+    mockFosterCreate.mockResolvedValue({ id: "fos_1", status: "Pending", createdAt: new Date() });
+    const fosterRes = await fosterPost(
+      new Request("http://localhost:3000/api/foster", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Megha Sen",
+          phone: "+919876543210",
+          email: "megha@example.com",
+          cityArea: "Asansol Court More",
+          housingType: "Apartment / Flat",
+          hasExistingPets: false,
+          preferredSpecies: "Puppies / Dogs",
+          maxDurationDays: 14,
+          experience: "Raised two rescue pups safely.",
+        }),
+      })
+    );
+    expect(fosterRes.status).toBe(201);
+
+    // 8. Cron Daily Digest enforces strict CRON_SECRET authorization
+    vi.stubEnv("CRON_SECRET", "super-secret-cron-token-12345");
+    const unauthCron = await cronDigestGet(
+      new Request("http://localhost:3000/api/cron/daily-digest", {
+        headers: { authorization: "Bearer wrong-token" },
+      })
+    );
+    expect(unauthCron.status).toBe(401);
+
+    mockRescueFindMany.mockResolvedValueOnce([]);
+    mockLostFoundCount.mockResolvedValueOnce(2);
+    mockFosterCount.mockResolvedValueOnce(1);
+    mockVaccinationFindMany.mockResolvedValueOnce([]);
+    const okCron = await cronDigestGet(
+      new Request("http://localhost:3000/api/cron/daily-digest", {
+        headers: { authorization: "Bearer super-secret-cron-token-12345" },
+      })
+    );
+    expect(okCron.status).toBe(200);
+    const cronJson = await okCron.json();
+    expect(cronJson.ok).toBe(true);
+    expect(cronJson.summary.pendingLostFound).toBe(2);
+    expect(cronJson.summary.pendingFosters).toBe(1);
   });
 });

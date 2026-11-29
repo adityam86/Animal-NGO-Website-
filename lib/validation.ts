@@ -107,6 +107,8 @@ export const donationCreateSchema = z.object({
     .refine((v) => v === "" || /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(v), "Invalid PAN format")
     .optional(),
   fundraiserId: z.union([z.string().trim().min(2).max(60), z.literal(""), z.null(), z.undefined()]).optional(),
+  tributeTo: optionalTrimmedString(100),
+  tributeMessage: optionalTrimmedString(240),
 });
 
 export const sponsorshipCreateSchema = z.object({
@@ -240,4 +242,35 @@ export const galleryPhotoSchema = z.object({
     .string()
     .trim()
     .refine((u) => isSafeImageUrl(u), "Photo URL must be a valid local or uploaded image"),
+});
+
+export const lostFoundCreateSchema = z.object({
+  reportType: z.enum(["Lost", "Found"]),
+  petName: optionalTrimmedString(80),
+  species: trimmedString(2, 40),
+  breedColor: trimmedString(2, 100),
+  landmark: trimmedString(3, 180),
+  description: trimmedString(8, 1200),
+  photoUrl: z
+    .union([
+      z.string().refine((u) => isSafeImageUrl(u), "Photo must be a verified uploaded image URL"),
+      z.literal(""),
+      z.null(),
+      z.undefined(),
+    ])
+    .optional(),
+  contactName: trimmedString(2, 100),
+  contactPhone: phoneSchema,
+});
+
+export const fosterCreateSchema = z.object({
+  name: trimmedString(2, 100),
+  phone: phoneSchema,
+  email: emailSchema,
+  cityArea: trimmedString(2, 140),
+  housingType: z.enum(["Independent House", "Apartment / Flat", "Gated Society", "Farmhouse / Yard"]),
+  hasExistingPets: z.coerce.boolean().default(false),
+  preferredSpecies: z.enum(["Puppies / Dogs", "Kittens / Cats", "Bottle-Fed Babies", "Post-Op Recovery"]),
+  maxDurationDays: z.coerce.number().int().min(3).max(90).default(14),
+  experience: optionalTrimmedString(1000),
 });

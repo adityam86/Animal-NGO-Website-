@@ -1,7 +1,14 @@
-"use client";
 import Image from "next/image";
 import Link from "next/link";
+import prisma from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Cow Care & Gaushala",
+  description:
+    "24/7 highway cattle rescue, sheltered Gaushala care, green fodder, hoof treatment, and monthly cow sponsorship in Asansol & Raniganj.",
+};
 
 const cowServices = [
   { icon: "🚑", title: "Cow Rescue", desc: "24/7 emergency rescue for injured, lost, or abandoned cows across the region." },
@@ -19,7 +26,18 @@ const sponsorshipTiers = [
   { amount: "₹3,000/mo", label: "Full Sponsor", desc: "Complete monthly care for one cow", emoji: "💛" },
 ];
 
-export default function CowCarePage() {
+export default async function CowCarePage() {
+  const [cattleCount, completedSponsorships] = await Promise.all([
+    prisma.animal.count({
+      where: {
+        type: { in: ["Cow", "Calf", "Bull", "Buffalo"] },
+      },
+    }),
+    prisma.sponsorship.count({
+      where: { paymentStatus: "Completed" },
+    }),
+  ]);
+
   return (
     <main style={{ paddingTop: "68px" }}>
       {/* Hero */}
@@ -45,7 +63,7 @@ export default function CowCarePage() {
         </div>
       </section>
 
-      {/* Verified Sanctuary Operations Strip */}
+      {/* Live Sanctuary Operations Strip */}
       <section style={{ background: "var(--forest-deep)", borderTop: "1px solid rgba(250,247,242,0.12)", paddingBlock: "2rem" }}>
         <div className="container">
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: "1.5rem", textAlign: "left" }}>
@@ -53,7 +71,10 @@ export default function CowCarePage() {
               { title: "24/7 Road Response", note: "Highway & municipal distress calls across Raniganj–Asansol" },
               { title: "Fodder & Clean Water", note: "Daily green roughage, cattle feed, and sheltered shade" },
               { title: "Hoof & Wound Care", note: "Targeted veterinary dressing for fracture & accident trauma" },
-              { title: "[Admin Placeholder]", note: "Verified Gaushala headcount & active sponsor register awaiting sync" },
+              {
+                title: `${cattleCount} Cataloged Cattle Residents`,
+                note: `${completedSponsorships} verified sponsorship contributions recorded in ledger`,
+              },
             ].map((s) => (
               <div key={s.title} style={{ borderLeft: "2px solid rgba(224,122,95,0.65)", paddingLeft: "1rem" }}>
                 <div style={{ fontSize: "1.05rem", fontFamily: "var(--font-display)", fontWeight: 600, color: "#FAF7F2" }}>{s.title}</div>
@@ -84,7 +105,7 @@ export default function CowCarePage() {
       </section>
 
       {/* Featured cow — Lakshmi */}
-      <section className="section" style={{ background: "white" }}>
+      <section className="section" style={{ background: "var(--color-surface)" }}>
         <div className="container">
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "3rem", alignItems: "center" }}>
             <div style={{ position: "relative", borderRadius: "var(--radius-xl)", overflow: "hidden", aspectRatio: "4/5" }}>
@@ -109,7 +130,7 @@ export default function CowCarePage() {
       </section>
 
       {/* Sponsorship tiers */}
-      <section id="sponsor" className="section" style={{ background: "var(--green-700)" }}>
+      <section id="sponsor" className="section" style={{ background: "linear-gradient(135deg, #1E3A2F 0%, #244739 65%, #2D5645 100%)" }}>
         <div className="container">
           <div style={{ textAlign: "center", marginBottom: "3rem" }}>
             <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", padding: "0.35rem 1rem", background: "hsla(0,0%,100%,0.15)", borderRadius: "var(--radius-full)", color: "hsla(0,0%,100%,0.85)", fontSize: "0.8rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: "1rem" }}>
@@ -122,14 +143,20 @@ export default function CowCarePage() {
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "1.25rem" }}>
             {sponsorshipTiers.map((tier) => (
-              <div key={tier.label} style={{ background: "hsla(0,0%,100%,0.1)", borderRadius: "var(--radius-lg)", padding: "1.75rem", border: "1.5px solid hsla(0,0%,100%,0.2)", textAlign: "center", transition: "all 0.2s" }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "hsla(0,0%,100%,0.18)"; (e.currentTarget as HTMLElement).style.transform = "translateY(-4px)"; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "hsla(0,0%,100%,0.1)"; (e.currentTarget as HTMLElement).style.transform = ""; }}
+              <div
+                key={tier.label}
+                style={{
+                  background: "hsla(0,0%,100%,0.1)",
+                  borderRadius: "var(--radius-lg)",
+                  padding: "1.75rem",
+                  border: "1.5px solid hsla(0,0%,100%,0.2)",
+                  textAlign: "center",
+                }}
               >
                 <div style={{ fontSize: "2.5rem", marginBottom: "0.75rem" }}>{tier.emoji}</div>
                 <div style={{ fontSize: "1.4rem", fontFamily: "var(--font-display)", fontWeight: 700, color: "white" }}>{tier.amount}</div>
                 <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "hsla(0,0%,100%,0.9)", marginTop: "0.25rem", marginBottom: "0.5rem" }}>{tier.label}</div>
-                <p style={{ fontSize: "0.8rem", color: "hsla(0,0%,100%,0.6)", marginBottom: "1.25rem", lineHeight: 1.6 }}>{tier.desc}</p>
+                <p style={{ fontSize: "0.8rem", color: "hsla(0,0%,100%,0.72)", marginBottom: "1.25rem", lineHeight: 1.6 }}>{tier.desc}</p>
                 <Link href="/sponsor" className="btn btn-white btn-sm" style={{ width: "100%", justifyContent: "center" }}>
                   Sponsor Now
                 </Link>

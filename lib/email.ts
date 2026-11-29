@@ -171,7 +171,12 @@ export async function sendDonationReceiptEmail(params: {
 }
 
 export async function sendSubmissionAlertEmail(params: {
-  category: "Adoption Application" | "Contact Inquiry" | "ABC / Vaccination Drive Request";
+  category:
+    | "Adoption Application"
+    | "Contact Inquiry"
+    | "ABC / Vaccination Drive Request"
+    | "Lost & Found Report"
+    | "Foster Care Application";
   subjectLine: string;
   senderName: string;
   senderEmail: string;

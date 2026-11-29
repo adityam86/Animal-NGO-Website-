@@ -10,6 +10,8 @@ import ImageUploader from "@/components/shared/ImageUploader";
 export default function NewStoryPage() {
   const router = useRouter();
   const [coverImage, setCoverImage] = useState("");
+  const [beforeImage, setBeforeImage] = useState("");
+  const [afterImage, setAfterImage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -72,6 +74,25 @@ export default function NewStoryPage() {
             onChange={(url) => setCoverImage(url)}
           />
           <input type="hidden" name="coverImage" value={coverImage} />
+        </div>
+
+        <div className="responsive-grid-2" style={{ gap: "1rem" }}>
+          <div style={{ background: "var(--cream-50)", padding: "1rem", borderRadius: "var(--radius-md)", border: "1px solid var(--cream-200)" }}>
+            <ImageUploader
+              label="Before Rescue Photo (Optional — enables comparison slider)"
+              value={beforeImage}
+              onChange={(url) => setBeforeImage(url)}
+            />
+            <input type="hidden" name="beforeImage" value={beforeImage} />
+          </div>
+          <div style={{ background: "var(--cream-50)", padding: "1rem", borderRadius: "var(--radius-md)", border: "1px solid var(--cream-200)" }}>
+            <ImageUploader
+              label="Recovered Photo (Optional — defaults to Cover)"
+              value={afterImage}
+              onChange={(url) => setAfterImage(url)}
+            />
+            <input type="hidden" name="afterImage" value={afterImage} />
+          </div>
         </div>
 
         <div className="responsive-grid-2">

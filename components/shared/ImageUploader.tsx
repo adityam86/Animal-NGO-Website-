@@ -52,7 +52,10 @@ export default function ImageUploader({
       formData.append("file", file);
 
       const headers: Record<string, string> = {};
-      if (uploadEndpoint?.includes("/api/rescue/upload")) {
+      if (
+        uploadEndpoint?.includes("/api/rescue/upload") ||
+        uploadEndpoint?.includes("/api/lost-found/upload")
+      ) {
         try {
           const tokenRes = await fetch("/api/rescue/upload-token", { method: "POST" });
           if (tokenRes.ok) {

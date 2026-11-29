@@ -168,6 +168,24 @@ export default async function AdminVolunteersPage({
                       </td>
                       <td style={{ padding: "1rem", textAlign: "right" }}>
                         <div style={{ display: "inline-flex", gap: "0.45rem", flexWrap: "wrap", justifyContent: "flex-end" }}>
+                          {isApproved && (
+                            <Link
+                              href={`/volunteer/id/${encodeURIComponent(vol.id)}`}
+                              target="_blank"
+                              style={{
+                                background: "var(--green-50)",
+                                color: "var(--green-800)",
+                                border: "1px solid var(--green-200)",
+                                padding: "0.35rem 0.7rem",
+                                borderRadius: "var(--radius-md)",
+                                fontWeight: 600,
+                                textDecoration: "none",
+                                fontSize: "0.8rem",
+                              }}
+                            >
+                              Print ID
+                            </Link>
+                          )}
                           {!isApproved && (
                             <form
                               action={async () => {

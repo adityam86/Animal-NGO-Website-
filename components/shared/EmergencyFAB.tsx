@@ -13,6 +13,7 @@ const SOS_ANIMALS = ["Dog", "Cat", "Cow", "Bird", "Other"];
 export default function EmergencyFAB() {
   const [visible, setVisible] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [animalType, setAnimalType] = useState("Dog");
   const [condition, setCondition] = useState("Bleeding");
   const [gps, setGps] = useState<{ lat: number; lng: number } | null>(null);
@@ -28,7 +29,15 @@ export default function EmergencyFAB() {
 
   useEffect(() => {
     const timer = setTimeout(() => setVisible(true), 1000);
-    return () => clearTimeout(timer);
+    const onChatToggle = (ev: Event) => {
+      const ce = ev as CustomEvent<boolean>;
+      setChatOpen(Boolean(ce.detail));
+    };
+    window.addEventListener("ayudar:chat-open", onChatToggle);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("ayudar:chat-open", onChatToggle);
+    };
   }, []);
 
   const grabGps = () => {
@@ -125,7 +134,7 @@ export default function EmergencyFAB() {
   return (
     <>
       <AnimatePresence>
-        {visible && !sheetOpen && (
+        {visible && !sheetOpen && !chatOpen && (
           <motion.div
             initial={{ scale: 0, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
